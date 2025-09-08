@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Keuangan</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        input[type="text"], input[type="number"] {
+            padding: 8px;
+            margin-right: 10px;
+            width: 200px;
+        }
+        button {
+            padding: 8px 16px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        #balance {
+            font-weight: bold;
+            color: #2E8B57;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            padding: 10px;
+            border: 1px solid #999;
+            text-align: center;
+        }
+        th {
+            background: #f2f2f2;
+        }
+        .income {
+            color: green;
+        }
+        .expense {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+    <h1>Manajemen Keuangan</h1>
+    
+    <div class="input-group">
+        <label for="incomeName">Nama Aktivitas:</label>
+        <input type="text" id="incomeName" placeholder="Contoh: Gaji">
+        <label for="income">Pemasukan:</label>
+        <input type="number" id="income" placeholder="Jumlah pemasukan" min="0" step="0.01">
+        <button onclick="addIncome()">Tambah Pemasukan</button>
+    </div>
+    
+    <div class="input-group">
+        <label for="expenseName">Nama Aktivitas:</label>
+        <input type="text" id="expenseName" placeholder="Contoh: Makan">
+        <label for="expense">Pengeluaran:</label>
+        <input type="number" id="expense" placeholder="Jumlah pengeluaran" min="0" step="0.01">
+        <button onclick="addExpense()">Tambah Pengeluaran</button>
+    </div>
+    
+    <div>
+        <h2>Saldo: <span id="balance">Rp 0</span></h2>
+    </div>
+
+    <div id="transactions">
+        <h2>Riwayat Transaksi</h2>
+        <table id="transaction-table">
+            <tr>
+                <th>Tanggal</th>
+                <th>Aktivitas</th>
+                <th>Jumlah</th>
+                <th>Tipe</th>
+            </tr>
+        </table>
+    </div>
+
+    <script>
+        let balance = 0;
+
+        function updateBalance() {
+            document.getElementById('balance').textContent = balance.toLocaleString('id-ID', {style: 'currency', currency: 'IDR'});
+        }
+
+        function addTransaction(name, amount, type) {
+            const table = document.getElementById('transaction-table');
+            const row = table.insertRow(-1);
+
+            const dateCell = row.insertCell(0);
+            const nameCell = row.insertCell(1);
+            const amountCell = row.insertCell(2);
+            const typeCell = row.insertCell(3);
+
+            const now = new Date();
+            const formattedDate = now.toLocaleString('id-ID');
+
+            dateCell.textContent = formattedDate;
+            nameCell.textContent = name;
+            amountCell.textContent = amount.toLocaleString('id-ID', {style: 'currency', currency: 'IDR'});
+            typeCell.textContent = type;
+
+            if (type === "Pemasukan") {
+                amountCell.classList.add("income");
+            } else {
+                amountCell.classList.add("expense");
+            }
+        }
+
+        function addIncome() {
+            const name = document.getElementById('incomeName').value.trim();
+            const amount = parseFloat(document.getElementById('income').value);
+            if (name && !isNaN(amount) && amount > 0) {
+                balance += amount;
+                updateBalance();
+                addTransaction(name, amount, "Pemasukan");
+                document.getElementById('incomeName').value = '';
+                document.getElementById('income').value = '';
+            } else {
+                alert('Masukkan nama aktivitas dan jumlah pemasukan yang valid.');
+            }
+        }
+
+        function addExpense() {
+            const name = document.getElementById('expenseName').value.trim();
+            const amount = parseFloat(document.getElementById('expense').value);
+            if (name && !isNaN(amount) && amount > 0) {
+                balance -= amount;
+                updateBalance();
+                addTransaction(name, amount, "Pengeluaran");
+                document.getElementById('expenseName').value = '';
+                document.getElementById('expense').value = '';
+            } else {
+                alert('Masukkan nama aktivitas dan jumlah pengeluaran yang valid.');
+            }
+        }
+
+        // Initialize balance display
+        updateBalance();
+    </script>
+</body>
+</html>
